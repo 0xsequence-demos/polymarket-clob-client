@@ -1964,6 +1964,32 @@ describe("helpers", () => {
                     expect(signedOrder.signature).not.empty;
                 });
 
+                it("EIP-1271 smart wallet uses funder as signer", async () => {
+                    const order: UserOrder = {
+                        tokenID: "5",
+                        price: 0.5,
+                        size: 21.04,
+                        side: Side.SELL,
+                        feeRateBps: 0,
+                        nonce: 0,
+                    };
+
+                    const smartWalletAddress = "0x0000000000000000000000000000000000000123";
+                    const signedOrder = await createOrder(
+                        wallet,
+                        Chain.AMOY,
+                        SignatureType.POLY_GNOSIS_SAFE,
+                        smartWalletAddress,
+                        order,
+                        { tickSize: "0.1", negRisk: false },
+                    );
+
+                    expect(signedOrder.maker).equal(smartWalletAddress);
+                    expect(signedOrder.signer).equal(smartWalletAddress);
+                    expect(signedOrder.signatureType).equal(SignatureType.POLY_GNOSIS_SAFE);
+                    expect(signedOrder.signature).not.empty;
+                });
+
                 it("0.01", async () => {
                     const order: UserOrder = {
                         tokenID: "5",

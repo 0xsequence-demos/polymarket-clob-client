@@ -1,5 +1,4 @@
-import type { JsonRpcSigner } from "@ethersproject/providers";
-import type { Wallet } from "@ethersproject/wallet";
+import type { Signer } from "ethers";
 import { parseUnits } from "@ethersproject/units";
 import {
     ExchangeOrderBuilder,
@@ -8,6 +7,7 @@ import {
 } from "@polymarket/order-utils";
 import type { OrderData, SignedOrder } from "@polymarket/order-utils";
 import { Side, OrderType } from "../types.ts";
+import { isEip1271SignatureType } from "../eip1271.ts";
 import type {
     UserOrder,
     Chain,
@@ -53,12 +53,16 @@ export const ROUNDING_CONFIG: Record<TickSize, RoundConfig> = {
  * @returns SignedOrder
  */
 export const buildOrder = async (
-    signer: Wallet | JsonRpcSigner,
+    signer: Signer,
     exchangeAddress: string,
     chainId: number,
     orderData: OrderData,
 ): Promise<SignedOrder> => {
-    const cTFExchangeOrderBuilder = new ExchangeOrderBuilder(exchangeAddress, chainId, signer);
+    const cTFExchangeOrderBuilder = new ExchangeOrderBuilder(
+        exchangeAddress,
+        chainId,
+        signer as any, // Sequence signer conforms at runtime; relax typing for EIP-1271 support
+    );
     return cTFExchangeOrderBuilder.buildSignedOrder(orderData);
 };
 
@@ -163,7 +167,7 @@ export const buildOrderCreationArgs = async (
 };
 
 export const createOrder = async (
-    eoaSigner: Wallet | JsonRpcSigner,
+    eoaSigner: Signer,
     chainId: Chain,
     signatureType: SignatureType,
     funderAddress: string | undefined,
@@ -174,10 +178,14 @@ export const createOrder = async (
 
     // If funder address is not given, use the signer address
     const maker = funderAddress === undefined ? eoaSignerAddress : funderAddress;
+    // For EIP-1271 smart wallets, the `signer` field must be the wallet contract address.
+    // The signature itself is produced by `eoaSigner` (an owner/session key), and validated
+    // by the contract via `isValidSignature`.
+    const signerAddress = isEip1271SignatureType(signatureType) ? maker : eoaSignerAddress;
     const contractConfig = getContractConfig(chainId);
 
     const orderData = await buildOrderCreationArgs(
-        eoaSignerAddress,
+        signerAddress,
         maker,
         signatureType,
         userOrder,
@@ -289,7 +297,7 @@ export const buildMarketOrderCreationArgs = async (
 };
 
 export const createMarketOrder = async (
-    eoaSigner: Wallet | JsonRpcSigner,
+    eoaSigner: Signer,
     chainId: Chain,
     signatureType: SignatureType,
     funderAddress: string | undefined,
@@ -300,10 +308,11 @@ export const createMarketOrder = async (
 
     // If funder address is not given, use the signer address
     const maker = funderAddress === undefined ? eoaSignerAddress : funderAddress;
+    const signerAddress = isEip1271SignatureType(signatureType) ? maker : eoaSignerAddress;
     const contractConfig = getContractConfig(chainId);
 
     const orderData = await buildMarketOrderCreationArgs(
-        eoaSignerAddress,
+        signerAddress,
         maker,
         signatureType,
         userMarketOrder,

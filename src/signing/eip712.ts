@@ -1,7 +1,10 @@
-import type { Wallet } from "@ethersproject/wallet";
-import type { JsonRpcSigner } from "@ethersproject/providers";
+import type { Signer } from "ethers";
 import { MSG_TO_SIGN } from "./constants.ts";
 import type { Chain } from "../types.ts";
+
+interface TypedDataSigner extends Signer {
+    _signTypedData(domain: any, types: any, value: any): Promise<string>;
+}
 
 /**
  * Builds the canonical Polymarket CLOB EIP712 signature
@@ -10,12 +13,13 @@ import type { Chain } from "../types.ts";
  * @returns string
  */
 export const buildClobEip712Signature = async (
-    signer: Wallet | JsonRpcSigner,
+    signer: Signer,
     chainId: Chain,
     timestamp: number,
     nonce: number,
+    addressOverride?: string,
 ): Promise<string> => {
-    const address = await signer.getAddress();
+    const address = addressOverride ?? (await signer.getAddress());
     const ts = `${timestamp}`;
 
     const domain = {
@@ -39,6 +43,6 @@ export const buildClobEip712Signature = async (
         message: MSG_TO_SIGN,
     };
     // eslint-disable-next-line no-underscore-dangle
-    const sig = await signer._signTypedData(domain, types, value);
+    const sig = await (signer as TypedDataSigner)._signTypedData(domain, types, value);
     return sig;
 };
