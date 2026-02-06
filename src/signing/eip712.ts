@@ -1,7 +1,5 @@
-import type { Wallet } from "@ethersproject/wallet";
-import type { JsonRpcSigner } from "@ethersproject/providers";
 import { MSG_TO_SIGN } from "./constants.ts";
-import type { Chain } from "../types.ts";
+import type { Chain, ClobSigner } from "../types.ts";
 
 /**
  * Builds the canonical Polymarket CLOB EIP712 signature
@@ -10,7 +8,7 @@ import type { Chain } from "../types.ts";
  * @returns string
  */
 export const buildClobEip712Signature = async (
-    signer: Wallet | JsonRpcSigner,
+    signer: ClobSigner,
     chainId: Chain,
     timestamp: number,
     nonce: number,
