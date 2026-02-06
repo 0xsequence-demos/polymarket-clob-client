@@ -6,7 +6,7 @@ build:
 
 .PHONY: test
 test:
-	pnpm nyc -a --reporter=html --reporter=text \
+	NODE_OPTIONS=--require\ ./tests/os-cpus-patch.cjs TS_NODE_PROJECT=tsconfig.test.json pnpm nyc -a --concurrency 1 --reporter=html --reporter=text \
 		ts-mocha \
 		--require jsdom-global/register \
 		"tests/**/*.test.ts" \

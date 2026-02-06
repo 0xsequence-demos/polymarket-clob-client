@@ -1,5 +1,3 @@
-import type { JsonRpcSigner } from "@ethersproject/providers";
-import type { Wallet } from "@ethersproject/wallet";
 import { parseUnits } from "@ethersproject/units";
 import {
     ExchangeOrderBuilder,
@@ -9,6 +7,7 @@ import {
 import type { OrderData, SignedOrder } from "@polymarket/order-utils";
 import { Side, OrderType } from "../types.ts";
 import type {
+    ClobSigner,
     UserOrder,
     Chain,
     UserMarketOrder,
@@ -53,7 +52,7 @@ export const ROUNDING_CONFIG: Record<TickSize, RoundConfig> = {
  * @returns SignedOrder
  */
 export const buildOrder = async (
-    signer: Wallet | JsonRpcSigner,
+    signer: ClobSigner,
     exchangeAddress: string,
     chainId: number,
     orderData: OrderData,
@@ -163,7 +162,7 @@ export const buildOrderCreationArgs = async (
 };
 
 export const createOrder = async (
-    eoaSigner: Wallet | JsonRpcSigner,
+    eoaSigner: ClobSigner,
     chainId: Chain,
     signatureType: SignatureType,
     funderAddress: string | undefined,
@@ -289,7 +288,7 @@ export const buildMarketOrderCreationArgs = async (
 };
 
 export const createMarketOrder = async (
-    eoaSigner: Wallet | JsonRpcSigner,
+    eoaSigner: ClobSigner,
     chainId: Chain,
     signatureType: SignatureType,
     funderAddress: string | undefined,

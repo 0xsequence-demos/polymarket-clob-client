@@ -46,3 +46,10 @@ const signatureType = 1;
 ```
 
 See [examples](examples/) for more information
+
+### Smart Wallets
+
+This client accepts any ethers `Signer`, including smart contract wallet signers.
+When using a smart wallet, pass the smart wallet signer as `signer`, set `funder` to the smart wallet address,
+and use the appropriate `SignatureType` for your wallet (for example, EIP-1271 wallets use the smart wallet
+signature type in `@polymarket/order-utils`).

@@ -1,4 +1,8 @@
+import type { Signer } from "@ethersproject/abstract-signer";
 import type { SignatureType, SignedOrder } from "@polymarket/order-utils";
+
+// Generic signer type for EOA and smart contract wallets (e.g., Sequence).
+export type ClobSigner = Signer;
 
 export interface ApiKeyCreds {
     key: string;
