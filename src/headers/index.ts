@@ -1,14 +1,14 @@
-import type { JsonRpcSigner } from "@ethersproject/providers";
-import type { Wallet } from "@ethersproject/wallet";
+import type { Signer } from "ethers";
 import { buildClobEip712Signature, buildPolyHmacSignature } from "../signing/index.ts";
 import type { ApiKeyCreds, Chain, L1PolyHeader, L2HeaderArgs, L2PolyHeader, L2WithBuilderHeader } from "../types.ts";
 import type { BuilderHeaderPayload } from "@polymarket/builder-signing-sdk";
 
 export const createL1Headers = async (
-    signer: Wallet | JsonRpcSigner,
+    signer: Signer,
     chainId: Chain,
     nonce?: number,
     timestamp?: number,
+    addressOverride?: string,
 ): Promise<L1PolyHeader> => {
     let ts = Math.floor(Date.now() / 1000);
     if (timestamp !== undefined) {
@@ -19,8 +19,8 @@ export const createL1Headers = async (
         n = nonce;
     }
 
-    const sig = await buildClobEip712Signature(signer, chainId, ts, n);
-    const address = await signer.getAddress();
+    const address = addressOverride ?? (await signer.getAddress());
+    const sig = await buildClobEip712Signature(signer, chainId, ts, n, address);
 
     const headers = {
         POLY_ADDRESS: address,
@@ -32,7 +32,7 @@ export const createL1Headers = async (
 };
 
 export const createL2Headers = async (
-    signer: Wallet | JsonRpcSigner,
+    signer: Signer,
     creds: ApiKeyCreds,
     l2HeaderArgs: L2HeaderArgs,
     timestamp?: number,

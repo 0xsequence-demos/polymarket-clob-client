@@ -1,5 +1,4 @@
-import type { Wallet } from "@ethersproject/wallet";
-import type { JsonRpcSigner } from "@ethersproject/providers";
+import type { Signer } from "ethers";
 import type { SignedOrder } from "@polymarket/order-utils";
 
 import type {
@@ -30,7 +29,7 @@ import type { RequestOptions } from "./http-helpers/index.ts";
 export interface RfqDeps {
     host: string;
 
-    signer?: Wallet | JsonRpcSigner;
+    signer?: Signer;
 
     creds?: ApiKeyCreds;
 

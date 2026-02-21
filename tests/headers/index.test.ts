@@ -34,6 +34,19 @@ describe("headers", () => {
             expect(l1Headers.POLY_NONCE).equal("0");
         });
 
+        it("address override (EIP-1271 smart wallet)", async () => {
+            const smartWalletAddress = "0x0000000000000000000000000000000000000123";
+            const l1Headers = await createL1Headers(wallet, chainId, undefined, undefined, smartWalletAddress);
+            expect(l1Headers).not.null;
+            expect(l1Headers).not.undefined;
+
+            expect(l1Headers.POLY_ADDRESS).equal(smartWalletAddress);
+            expect(l1Headers.POLY_SIGNATURE).not.empty;
+            expect(l1Headers.POLY_TIMESTAMP).not.empty;
+            expect(parseInt(l1Headers.POLY_TIMESTAMP) <= Math.floor(Date.now() / 1000)).true;
+            expect(l1Headers.POLY_NONCE).equal("0");
+        });
+
         it("nonce", async () => {
             const l1Headers = await createL1Headers(wallet, chainId, 1012);
             expect(l1Headers).not.null;

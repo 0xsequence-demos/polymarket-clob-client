@@ -46,3 +46,26 @@ const signatureType = 1;
 ```
 
 See [examples](examples/) for more information
+
+### Smart Wallets (EIP-1271, e.g. Sequence)
+
+For EIP-1271 smart wallets, use `SignatureType.POLY_GNOSIS_SAFE` and pass the smart wallet address as the `funder` (maker) address. This ensures both order signing and Level 1 auth headers use the smart wallet address, while the signature is produced by your owner/session key signer.
+
+```ts
+import { ClobClient } from "@polymarket/clob-client";
+import { SignatureType } from "@polymarket/order-utils";
+import { Wallet } from "@ethersproject/wallet";
+
+const host = "https://clob.polymarket.com";
+const smartWalletAddress = "0x..."; // Sequence wallet (contract) address
+const ownerOrSessionSigner = new Wallet("0xPRIVATE_KEY"); // owner/session key
+
+const client = new ClobClient(
+  host,
+  137,
+  ownerOrSessionSigner,
+  undefined,
+  SignatureType.POLY_GNOSIS_SAFE,
+  smartWalletAddress,
+);
+```

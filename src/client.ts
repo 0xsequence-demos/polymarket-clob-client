@@ -1,3 +1,4 @@
+import type { Signer } from "ethers";
 import type { Wallet } from "@ethersproject/wallet";
 import type { JsonRpcSigner } from "@ethersproject/providers";
 import { SignatureType } from "@polymarket/order-utils";
@@ -136,6 +137,7 @@ import { END_CURSOR, INITIAL_CURSOR } from "./constants.ts";
 import { calculateBuyMarketPrice, calculateSellMarketPrice } from "./order-builder/helpers.ts";
 import { RfqClient } from "./rfq-client.ts";
 import type { IRfqClient, RfqDeps } from "./rfq-deps.ts";
+import { isEip1271SignatureType } from "./eip1271.ts";
 
 export class ClobClient {
     readonly host: string;
@@ -143,7 +145,7 @@ export class ClobClient {
     readonly chainId: Chain;
 
     // Used to perform Level 1 authentication and sign orders
-    readonly signer?: Wallet | JsonRpcSigner;
+    readonly signer?: Signer;
 
     // Used to perform Level 2 authentication
     readonly creds?: ApiKeyCreds;
@@ -170,14 +172,14 @@ export class ClobClient {
     constructor(
         host: string,
         chainId: Chain,
-        signer?: Wallet | JsonRpcSigner,
+        signer?: Signer,
         creds?: ApiKeyCreds,
         signatureType?: SignatureType,
         funderAddress?: string,
         geoBlockToken?: string,
         useServerTime?: boolean,
         builderConfig?: BuilderConfig,
-        getSigner?: () => Promise<Wallet | JsonRpcSigner> | (Wallet | JsonRpcSigner),
+        getSigner?: () => Promise<Signer> | Signer,
         retryOnError?: boolean,
     ) {
         this.host = host.endsWith("/") ? host.slice(0, -1) : host;
@@ -190,7 +192,7 @@ export class ClobClient {
             this.creds = creds;
         }
         this.orderBuilder = new OrderBuilder(
-            signer as Wallet | JsonRpcSigner,
+            signer as Signer,
             chainId,
             signatureType,
             funderAddress,
@@ -390,11 +392,15 @@ export class ClobClient {
         this.canL1Auth();
 
         const endpoint = `${this.host}${CREATE_API_KEY}`;
+        const l1AddressOverride = isEip1271SignatureType(this.orderBuilder.signatureType)
+            ? this.orderBuilder.funderAddress
+            : undefined;
         const headers = await createL1Headers(
             this.signer as Wallet | JsonRpcSigner,
             this.chainId,
             nonce,
             this.useServerTime ? await this.getServerTime() : undefined,
+            l1AddressOverride,
         );
 
         return await this.post(endpoint, { headers }).then((apiKeyRaw: ApiKeyRaw) => {
@@ -416,11 +422,15 @@ export class ClobClient {
         this.canL1Auth();
 
         const endpoint = `${this.host}${DERIVE_API_KEY}`;
+        const l1AddressOverride = isEip1271SignatureType(this.orderBuilder.signatureType)
+            ? this.orderBuilder.funderAddress
+            : undefined;
         const headers = await createL1Headers(
             this.signer as Wallet | JsonRpcSigner,
             this.chainId,
             nonce,
             this.useServerTime ? await this.getServerTime() : undefined,
+            l1AddressOverride,
         );
 
         return await this.get(endpoint, { headers }).then((apiKeyRaw: ApiKeyRaw) => {
